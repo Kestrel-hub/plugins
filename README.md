@@ -46,3 +46,11 @@ The [SDK](sdk/src/lib.rs) exports memory, `kestrel_input() -> i32` and `kestrel_
 Each call uses a fresh instance, 250,000 fuel units, one linear memory up to 2 MiB and at most one table of 256 elements. The binary limit is 256 KiB. Imports, WASI, persistent state, host functions and dashboard scripts are unavailable. Text may contain links or Discord formatting. Review guest behavior before enabling it. Only the literal allow passes the optional name policy. The host always applies its own checks first.
 
 CI builds artifacts on pushes and pull requests. A tag starting with v creates a draft release with checksums for review.
+
+## Publish a dashboard catalog
+
+The build writes a catalog snapshot to `dist/`. Put its contents at the root of a public GitHub repository or distribution branch. Share the repository name and **full 40-character commit SHA** with administrators. The dashboard never needs a GitHub token. For private repositories use the authenticated CLI installer on the bot host.
+
+A snapshot contains `kestrel.json` and one `NAME.wasm` per entry. Each entry has a lowercase name, display version (up to 32 bytes), description (up to 300 bytes) and full lowercase SHA-256 of the compiled guest. The manifest must be a JSON array of 1–24 unique entries, at most 32 KiB. Files must be ordinary Git blobs. Git LFS pointers and redirects are unsupported.
+
+Add new guests to the workspace and update both the build and manifest in `build.sh`. Verify the checksums in the output directory with `sha256sum -c SHA256SUMS`. Publish a new commit for each update. Keep previous commits available for operators who pin earlier builds.
