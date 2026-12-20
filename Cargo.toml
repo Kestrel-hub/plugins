@@ -1,0 +1,9 @@
+[workspace]
+members = ["sdk", "boost-style", "coin"]
+resolver = "3"
+
+[profile.release]
+opt-level = "s"
+panic = "abort"
+lto = true
+strip = true
