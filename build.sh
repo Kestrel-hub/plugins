@@ -8,9 +8,21 @@ cp target/wasm32-unknown-unknown/release/boost_style.wasm dist/boost-style.wasm
 cp target/wasm32-unknown-unknown/release/coin.wasm dist/coin.wasm
 (cd dist && sha256sum boost-style.wasm coin.wasm >SHA256SUMS)
 # Publish the contents of dist/ at the root of a catalog snapshot.
-cat >dist/kestrel.json <<JSON
-[
-  {"name":"coin","version":"0.1.0","description":"Flip a coin with !app coin.","sha256":"$(awk '$2 == "coin.wasm" {print $1}' dist/SHA256SUMS)"},
-  {"name":"boost-style","version":"0.1.0","description":"Apply extra checks to personal booster role names.","sha256":"$(awk '$2 == "boost-style.wasm" {print $1}' dist/SHA256SUMS)"}
-]
-JSON
+python3 - <<'PY'
+from pathlib import Path
+import json
+plugins = []
+for line in Path('dist/SHA256SUMS').read_text().splitlines():
+    digest, filename = line.split()
+    name = Path(filename).stem
+    readme = Path(name, 'README.md').read_text(encoding='utf8').strip()
+    if len(readme.encode()) > 8192:
+        raise ValueError(f'{name} README exceeds 8 KiB')
+    Path('dist', name + '.md').write_text(readme, encoding='utf8')
+    plugins.append(dict(name=name, version='0.1.0', sha256=digest,
+                        description=readme.splitlines()[1][:180], readme=readme))
+catalog = json.dumps(plugins, ensure_ascii=False, indent=2).encode()
+if len(catalog) > 32768:
+    raise ValueError('Catalog exceeds 32 KiB')
+Path('dist/kestrel.json').write_bytes(catalog)
+PY

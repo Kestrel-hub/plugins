@@ -9,7 +9,7 @@ Small Rust programs that run in the [Kestrel host](https://github.com/Kestrel-hu
 
 ## Build and install
 
-Use a recent stable Rust toolchain with rustup. Build on a development machine. Review source before running any build scripts.
+Use a recent stable Rust toolchain with rustup and Python 3. The build embeds each plugin’s README.md in kestrel.json and emits a matching .md file for local installs. Build on a development machine. Review source before running any build scripts.
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -21,7 +21,7 @@ cat dist/SHA256SUMS
 From the bot checkout, substitute the reviewed digest and the path to the compiled file.
 
 ```sh
-python3 scripts/install-plugin.py coin "$DIGEST" --file ../plugins/dist/coin.wasm
+python3 scripts/install-plugin.py coin "$DIGEST" --file ../plugins/dist/coin.wasm --readme ../plugins/dist/coin.md
 ```
 
 Refresh the dashboard, choose a build under WebAssembly apps, enable the plugin and save. Test with `!app coin help`. To upgrade, install the next digest alongside the previous build. Select the earlier build to roll back. Keep files used by live configurations and saved revisions.
