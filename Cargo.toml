@@ -1,5 +1,5 @@
 [workspace]
-members = ["sdk", "boost-style", "coin"]
+members = ["sdk", "boost-style", "coin", "spam-guard"]
 resolver = "3"
 
 [profile.release]

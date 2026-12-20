@@ -5,6 +5,7 @@ Small Rust programs that run in the [Kestrel host](https://github.com/Kestrel-hu
 | Example | Input | Output | Enable in Plugins |
 | --- | --- | --- | --- |
 | [coin](coin/src/lib.rs) | Arguments after `!app coin` | Heads, Tails or help | WebAssembly apps |
+| [spam-guard](spam-guard/README.md) | Normalized message | Scam pattern label | Moderation → Spam Guard |
 | [boost-style](boost-style/src/lib.rs) | Proposed cosmetic role name | allow or deny | Booster perks → Additional name policy |
 
 ## Build and install
