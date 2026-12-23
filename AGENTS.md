@@ -6,9 +6,8 @@ Both human contributors and coding agents are welcome to build new plugins and o
 
 ## Agent workflow
 
-Work in a development checkout without production secrets. Use Python 3.11+,
-stable Rust and the wasm32-unknown-unknown target. Run `cargo fetch --locked`
-once, then `python3 new-plugin.py my-command`. This handles steps 1–3 below.
+Work in a development checkout without production secrets. Use stable Rust and the wasm32-unknown-unknown target. Run `cargo fetch --locked`
+once, then `kestrel plugin new my-command`. This handles steps 1–3 below.
 Keep the generated manifest as JSON, update its version with the package, and
 retain the package identity test. The default command needs no KV or HTTP.
 Use `sdk-v2/src/lib.rs` for actual request and response types. Handle help
@@ -16,13 +15,16 @@ without network or persistent storage. Never interpolate untrusted mentions.
 
 Example task for an agent
 
-> Generate a private office-hours plugin using new-plugin.py. Add a text field
+> Generate a private office-hours plugin using `kestrel plugin new office-hours`. Add a text field
 > named hours and return its value for the hours command. Keep KV and HTTP off.
 > Test help, missing settings, unexpected events and invalid input. Update the
 > manual, run the required checks and report the artifact path, digest and
 > capabilities. Leave installation and publishing to the operator.
 
-For compiled checks run `kestrel check-plugin my-command dist/my-command.wasm 0.1.0`
+Run `kestrel plugin test my-command` and `kestrel plugin build my-command`.
+Without a bot binary, substitute `cargo run --locked -p kestrel-tools --` for
+`kestrel plugin` in new, test and build commands.
+For compiled checks run `kestrel check-plugin my-command target/kestrel/my-command/my-command.wasm 0.1.0`
 with a v1 host binary. Return the resulting JSON with the test results. For a
 private plugin stop after delivering the build. Only submit a PR when requested.
 
@@ -37,7 +39,7 @@ private plugin stop after delivering the build. Only submit a PR when requested.
 3. **Create the crate and register it**
    - Add `<name>/Cargo.toml` (`crate-type = ["cdylib", "rlib"]`), `<name>/src/lib.rs`, and `<name>/README.md`.
    - Add `"<name>"` to `members` in the root `Cargo.toml`.
-   - `build.sh` auto-discovers all workspace members (except `sdk`) — no script edits required.
+   - `build.sh` auto-discovers all cdylib members — no script edits required.
 4. **Write a clear `<name>/README.md`** (≤ 8 KiB)
    - Line 1: `# Display Name`
    - Next non-empty line: one-sentence description (extracted into `kestrel.json`).

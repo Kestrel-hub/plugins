@@ -13,7 +13,7 @@ Every plugin compiles to a standalone `.wasm` file that runs inside Kestrel's `w
 
 ## Build locally
 
-Use a recent stable Rust toolchain with `rustup` and Python 3.11+. `build.sh` automatically discovers every plugin crate in the workspace, builds all `.wasm` files, computes `dist/SHA256SUMS`, copies each plugin's `README.md`, and generates `dist/kestrel.json`.
+Use stable Rust with `rustup`. The Rust packager behind `./build.sh` automatically discovers every plugin crate in the workspace, builds all `.wasm` files, computes `dist/SHA256SUMS`, copies each plugin's `README.md`, and generates `dist/kestrel.json`.
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -24,17 +24,14 @@ cargo test --workspace --locked
 
 ## Install into Kestrel
 
-From your Kestrel bot checkout, install a reviewed build by its SHA-256 digest (no rebuild required):
+Install the CLI once on a development machine with `cargo install --locked --path .` from the Kestrel **bot** checkout. From this **plugins** checkout, point the installer at your bot’s extensions directory. Use a trusted catalog and compare its digest with the reviewed release.
 
-```sh
-# From a local build:
-python3 scripts/install-plugin.py tally "$DIGEST" \
-  --file ../kestrel-plugins/dist/tally.wasm \
-  --readme ../kestrel-plugins/dist/tally.md
+~~~sh
+export KESTREL_EXTENSIONS=/path/to/bot/extensions
+kestrel plugin install tally --dist dist --sha256 "$DIGEST"
+~~~
 
-# Or from a GitHub release:
-python3 scripts/install-plugin.py tally "$DIGEST" --release Kestrel-hub/plugins@v0.2.0
-```
+The installer checks the catalog, digest, ABI and offline probe before writing the pinned WASM and manual. It needs neither Cargo nor Discord credentials. The destination defaults to `./extensions` in the current working directory. Use `--directory DIR` to override it.
 
 Refresh **Plugins → WebAssembly apps** in the dashboard, review the plugin's declared capabilities, select the digest, fill in any configuration fields, and save.
 
@@ -47,10 +44,13 @@ From a trusted checkout on a development machine, run
 ~~~sh
 rustup target add wasm32-unknown-unknown
 cargo fetch --locked
-python3 new-plugin.py demo-ping
-cargo test --locked -p demo-ping
-./build.sh
+kestrel plugin new demo-ping
+kestrel plugin test demo-ping
+kestrel plugin build demo-ping
+kestrel plugin install demo-ping --directory /path/to/bot/extensions
 ~~~
+
+A single build produces `target/kestrel/demo-ping/` and leaves the shared catalog alone. Run `kestrel plugin build` without a name to regenerate all of `dist/`. Without the bot binary, use `cargo run --locked -p kestrel-tools -- new demo-ping` and the equivalent `test` and `build` commands. Installation requires the host for ABI validation.
 
 1. Edit `demo-ping/src/lib.rs` and `demo-ping/manifest.json`. The generator registers the crate and updates the lockfile offline. See [tally](tally/) for persistent counters.
 2. Declare your plugin's manifest (`triggers`, `capabilities`, and dashboard `config` fields) and implement `handle(req: &Request) -> Response`.
