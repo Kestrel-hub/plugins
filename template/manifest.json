@@ -1,0 +1,9 @@
+{
+  "abi": 2,
+  "name": "@name@",
+  "version": "0.1.0",
+  "description": "Reply to a ping command.",
+  "triggers": {"command": true, "message": false, "poll_minutes": 0},
+  "capabilities": {"kv": false, "http": []},
+  "config": []
+}

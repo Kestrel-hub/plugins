@@ -13,7 +13,7 @@ Every plugin compiles to a standalone `.wasm` file that runs inside Kestrel's `w
 
 ## Build locally
 
-Use a recent stable Rust toolchain with `rustup` and Python 3. `build.sh` automatically discovers every plugin crate in the workspace, builds all `.wasm` files, computes `dist/SHA256SUMS`, copies each plugin's `README.md`, and generates `dist/kestrel.json`.
+Use a recent stable Rust toolchain with `rustup` and Python 3.11+. `build.sh` automatically discovers every plugin crate in the workspace, builds all `.wasm` files, computes `dist/SHA256SUMS`, copies each plugin's `README.md`, and generates `dist/kestrel.json`.
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -42,11 +42,21 @@ Refresh **Plugins → WebAssembly apps** in the dashboard, review the plugin's d
 
 Want to add a plugin for your server — or share it with everyone?
 
-1. Copy [`tally/`](tally/) as an ABI v2 starting point (`kestrel-plugin = { path = "../sdk-v2" }`).
+From a trusted checkout on a development machine, run
+
+~~~sh
+rustup target add wasm32-unknown-unknown
+cargo fetch --locked
+python3 new-plugin.py demo-ping
+cargo test --locked -p demo-ping
+./build.sh
+~~~
+
+1. Edit `demo-ping/src/lib.rs` and `demo-ping/manifest.json`. The generator registers the crate and updates the lockfile offline. See [tally](tally/) for persistent counters.
 2. Declare your plugin's manifest (`triggers`, `capabilities`, and dashboard `config` fields) and implement `handle(req: &Request) -> Response`.
-3. Add the folder name to `members` in [`Cargo.toml`](Cargo.toml) and document it in `<name>/README.md`.
+3. Keep the version in sync with the crate and document behavior in `<name>/README.md`.
 4. Run the checks in [`AGENTS.md`](AGENTS.md) (`cargo fmt --all --check`, `cargo test --workspace --locked`, `cargo clippy --workspace --locked --all-targets -- -D warnings`, `./build.sh`).
-5. **Open a Pull Request to [`Kestrel-hub/plugins`](https://github.com/Kestrel-hub/plugins)**! Both human contributors and AI coding agents can follow [`AGENTS.md`](AGENTS.md) for the exact ABI limits, security rules, and PR checklist.
+5. For private use, [review and install locally](#install-into-kestrel). To contribute, **open a Pull Request to [`Kestrel-hub/plugins`](https://github.com/Kestrel-hub/plugins)**! Both human contributors and AI coding agents can follow [`AGENTS.md`](AGENTS.md) for the exact ABI limits, security rules, and PR checklist.
 
 ```rust
 use kestrel_plugin::{Request, Response};
@@ -56,6 +66,7 @@ const MANIFEST: &str = r#"{
   "name": "greet",
   "version": "0.1.0",
   "description": "Reply with a customizable greeting.",
+  "triggers": {"command": true},
   "config": [
     {"key": "message", "label": "Greeting", "kind": "text", "default": "Welcome aboard!"}
   ]
@@ -73,6 +84,6 @@ kestrel_plugin::export!(MANIFEST, crate::handle);
 
 ## Publish your own dashboard catalog
 
-If you host plugins in your own public GitHub repository, commit the contents of `dist/` (`kestrel.json` + `<name>.wasm`) at the root of a branch/commit and share `owner/repo` + the **full 40-character commit SHA** with server owners. They can browse and install directly from Kestrel's **Marketplace** tab.
+If you host plugins in your own public GitHub repository, commit the contents of `dist/` (`kestrel.json` + `<name>.wasm`) at the root of a branch/commit and share `owner/repo` + the **full 40-character commit SHA** with instance operators. They can browse and install directly from Kestrel's **Marketplace** tab.
 
 CI builds artifacts on pushes and pull requests. Pushing a tag starting with `v` creates a draft GitHub release with checksums for review.

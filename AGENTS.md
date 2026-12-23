@@ -4,11 +4,33 @@ This repository is the **single, unified WebAssembly plugin catalog** for [Kestr
 
 Both human contributors and coding agents are welcome to build new plugins and open a **Pull Request** to add them to the community catalog.
 
+## Agent workflow
+
+Work in a development checkout without production secrets. Use Python 3.11+,
+stable Rust and the wasm32-unknown-unknown target. Run `cargo fetch --locked`
+once, then `python3 new-plugin.py my-command`. This handles steps 1–3 below.
+Keep the generated manifest as JSON, update its version with the package, and
+retain the package identity test. The default command needs no KV or HTTP.
+Use `sdk-v2/src/lib.rs` for actual request and response types. Handle help
+without network or persistent storage. Never interpolate untrusted mentions.
+
+Example task for an agent
+
+> Generate a private office-hours plugin using new-plugin.py. Add a text field
+> named hours and return its value for the hours command. Keep KV and HTTP off.
+> Test help, missing settings, unexpected events and invalid input. Update the
+> manual, run the required checks and report the artifact path, digest and
+> capabilities. Leave installation and publishing to the operator.
+
+For compiled checks run `kestrel check-plugin my-command dist/my-command.wasm 0.1.0`
+with a v1 host binary. Return the resulting JSON with the test results. For a
+private plugin stop after delivering the build. Only submit a PR when requested.
+
 ## Quick start: add a new plugin
 
 1. **Choose ABI v2 (recommended for new plugins)**
    - Use `kestrel-plugin = { path = "../sdk-v2" }` and `kestrel_plugin::export!(MANIFEST, crate::handle);`.
-   - Use `tally/` as your template.
+   - Use `tally/` as a reference for KV storage.
    - Only use ABI v1 (`kestrel-guest = { path = "../sdk" }`, `#![no_std]`, `kestrel_guest::export!`) for tiny policy hooks (`boost-style`, `spam-guard`) or ultra-minimal stateless commands (`coin`).
 2. **Pick a valid plugin name**
    - Lowercase ASCII letters, digits, and hyphens only (`^[a-z][a-z0-9-]{0,31}$`), matching the directory name, `Cargo.toml` `package.name`, and `manifest.name`.

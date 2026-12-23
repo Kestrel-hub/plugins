@@ -13,6 +13,7 @@ from pathlib import Path
 import hashlib
 import json
 import tomllib
+import re
 
 workspace = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf8"))
 members = workspace["workspace"]["members"]
@@ -28,6 +29,10 @@ for member in sorted(members):
     pkg = manifest["package"]
     name = pkg["name"]
     version = pkg.get("version", "0.1.0")
+    if member != name or not re.fullmatch("[a-z][a-z0-9-]{0,31}", name):
+        raise ValueError(f"Invalid plugin directory or package name: {member}")
+    if not 1 <= len(version.encode()) <= 32:
+        raise ValueError(f"Invalid version for {name}")
     wasm_src = release_dir / f"{name.replace('-', '_')}.wasm"
     if not wasm_src.is_file():
         raise FileNotFoundError(f"Expected compiled guest at {wasm_src}")
@@ -47,6 +52,8 @@ for member in sorted(members):
 
     lines = [line.strip() for line in readme.splitlines() if line.strip() and not line.startswith("#")]
     description = (lines[0] if lines else name)[:180]
+    while len(description.encode()) > 300:
+        description = description[:-1]
     plugins.append({
         "name": name,
         "version": version,
@@ -55,6 +62,8 @@ for member in sorted(members):
         "readme": readme,
     })
 
+if not 1 <= len(plugins) <= 24:
+    raise ValueError("Kestrel accepts 1 to 24 plugins per catalog")
 (dist / "SHA256SUMS").write_text("".join(sums), encoding="utf8")
 catalog = json.dumps(plugins, ensure_ascii=False, indent=2).encode()
 if len(catalog) > 32768:

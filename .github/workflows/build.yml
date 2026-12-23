@@ -12,6 +12,7 @@ jobs:
       - run: rustup target add wasm32-unknown-unknown
       - run: cargo fmt --all --check && cargo test --workspace --locked && cargo clippy --workspace --locked --all-targets -- -D warnings
       - run: ./build.sh
+      - run: ./test-generator.sh
       - uses: actions/upload-artifact@v4
         with:
           name: kestrel-plugins
