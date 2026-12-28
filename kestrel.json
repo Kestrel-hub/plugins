@@ -1,0 +1,30 @@
+[
+  {
+    "description": "Adds a name check to personal booster roles. This plugin has no standalone command.",
+    "name": "boost-style",
+    "readme": "# Booster name guard\nAdds a name check to personal booster roles. This plugin has no standalone command.\n\n## Setup\nOpen Booster perks, enable personal roles and select this build under Extra name policy. Kestrel needs Manage Roles and must be above the roles it manages.\n\n## What passes\nUse 2–24 ASCII letters, numbers, spaces, underscores or hyphens. Avoid leading hyphens, double spaces and protected terms such as admin, staff or support. Copper Finch passes. Official Staff fails.\n\n## Privacy\nReceives the proposed role name and returns allow or deny. Stores nothing and cannot assign roles itself.",
+    "sha256": "6ac615f878e0da692cc1705754e6633c0a44137983a08ac3357e049dab7ce1d1",
+    "version": "0.1.0"
+  },
+  {
+    "description": "A playful example command. It returns Heads or Tails using a seed supplied by the bot. It has no currency, balances or rewards.",
+    "name": "coin",
+    "readme": "# Coin flip\nA playful example command. It returns Heads or Tails using a seed supplied by the bot. It has no currency, balances or rewards.\n\n## Try it\nEnable WebAssembly apps, select this build and save. Send `!app coin` in a channel where the bot can reply. Send `!app coin help` for a reminder.\n\n## Privacy and limits\nReceives the command arguments and a seed. Stores nothing. The result is deterministic for a given seed. Use it for fun only, never for wagers or security decisions.",
+    "sha256": "9925e66104fb68e21314385790c9562ab4f8bae3fa77bcd9192768aa10d315cc",
+    "version": "0.1.0"
+  },
+  {
+    "description": "Spot giveaway scams, private contact requests and credential bait. This review policy has no command.",
+    "name": "spam-guard",
+    "readme": "# Spam Guard\nSpot giveaway scams, private contact requests and credential bait. This review policy has no command.\n\n## Setup\nInstall this build, then choose it in Moderation under Spam Guard. Enable Moderation and save. Review the Spam queue before adjusting the threshold. The guest only returns a classification. Kestrel can separately remove posts when an administrator configures a deletion threshold, exempt staff and a log channel. Leave the deletion threshold blank for review only.\n\n## How it works\nThe host sends normalized text to a local WebAssembly rule set. Compound giveaway patterns outweigh a low model score. The host can raise the score for custom phrases, repeated posts and recent joins.\n\n## Privacy\nThe guest has no network access. Optional model review sends current message text and context counts to the operator's configured service. Only enable this with permission. The dashboard stores scores, reason labels and Discord references, not message bodies.",
+    "sha256": "94054f939087fa0ddddb08d571c79a9e0f0c1851f5f7a7bcc7b640cfac935cb7",
+    "version": "0.1.0"
+  },
+  {
+    "description": "Keep lightweight per-server counters using Kestrel's scoped KV storage.",
+    "name": "tally",
+    "readme": "# Tally\n\nKeep lightweight per-server counters using Kestrel's scoped KV storage.\n\n## Commands\n\n- `!app tally add <name>` or `/app name:tally input:add <name>` — increment a counter\n- `!app tally sub <name>` — decrement a counter (stops at 0)\n- `!app tally get <name>` — check the current count\n- `!app tally reset <name>` — remove a counter\n- `!app tally list` — list active counters\n\n## Configuration\n\nConfigure under **Plugins → WebAssembly apps** after selecting this build:\n\n- **Title prefix** (`label`, optional): heading shown when listing counters.\n- **Max counters** (`max_counters`, optional, default `20`): cap on distinct counters (up to `50`).\n\n## Capabilities & Data\n\n- Uses **KV storage** scoped strictly to your server and this plugin (counter names and totals only).\n- No network access, no message text stored, and no Discord token access.",
+    "sha256": "52da7a52a901f3657423545031d946cb7c41df73f8cb8df10c26203615d8c02c",
+    "version": "0.1.0"
+  }
+]
