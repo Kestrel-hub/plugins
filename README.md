@@ -84,6 +84,8 @@ kestrel_plugin::export!(MANIFEST, crate::handle);
 
 ## Publish your own dashboard catalog
 
+The official catalog for this repository is published at the root of the [`catalog`](https://github.com/Kestrel-hub/plugins/tree/catalog) branch (`kestrel.json`, `SHA256SUMS`, `*.wasm`, and `*.md`) on every push to `main`. History on `catalog` is append-only so pinned 40-character commit SHAs remain immutable.
+
 If you host plugins in your own public GitHub repository, commit the contents of `dist/` (`kestrel.json` + `<name>.wasm`) at the root of a branch/commit and share `owner/repo` + the **full 40-character commit SHA** with instance operators. They can browse and install directly from Kestrel's **Marketplace** tab.
 
-CI builds artifacts on pushes and pull requests. Pushing a tag starting with `v` creates a draft GitHub release with checksums for review.
+CI builds artifacts on pushes and pull requests, updates the `catalog` branch on pushes to `main`, and creates a draft GitHub release with checksums when pushing a tag starting with `v`.

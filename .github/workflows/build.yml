@@ -17,6 +17,44 @@ jobs:
         with:
           name: kestrel-plugins
           path: dist/
+  catalog:
+    needs: wasm
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: publish-catalog
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: kestrel-plugins
+          path: /tmp/kestrel-dist
+      - name: Update catalog branch
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin catalog >/dev/null 2>&1; then
+            git fetch origin catalog
+            git checkout -B catalog origin/catalog
+          else
+            git checkout --orphan catalog
+          fi
+          git rm -rf --ignore-unmatch .
+          cp -r /tmp/kestrel-dist/. .
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Catalog unchanged."
+            exit 0
+          fi
+          git commit -m "Update plugin catalog from ${GITHUB_SHA::7}"
+          git push origin catalog
   draft:
     needs: wasm
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
