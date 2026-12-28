@@ -24,7 +24,7 @@
     "description": "Keep lightweight per-server counters using Kestrel's scoped KV storage.",
     "name": "tally",
     "readme": "# Tally\n\nKeep lightweight per-server counters using Kestrel's scoped KV storage.\n\n## Commands\n\n- `!app tally add <name>` or `/app name:tally input:add <name>` — increment a counter\n- `!app tally sub <name>` — decrement a counter (stops at 0)\n- `!app tally get <name>` — check the current count\n- `!app tally reset <name>` — remove a counter\n- `!app tally list` — list active counters\n\n## Configuration\n\nConfigure under **Plugins → WebAssembly apps** after selecting this build:\n\n- **Title prefix** (`label`, optional): heading shown when listing counters.\n- **Max counters** (`max_counters`, optional, default `20`): cap on distinct counters (up to `50`).\n\n## Capabilities & Data\n\n- Uses **KV storage** scoped strictly to your server and this plugin (counter names and totals only).\n- No network access, no message text stored, and no Discord token access.",
-    "sha256": "52da7a52a901f3657423545031d946cb7c41df73f8cb8df10c26203615d8c02c",
+    "sha256": "0df0d5431bfcd2932b72a65337defb6ebae8ab28145925b8b9f31a8e3595a4c0",
     "version": "0.1.0"
   }
 ]
